@@ -22,7 +22,7 @@ export default function App() {
   const handleNewStory = () => {
     setActiveCharacter(null);
     setActiveMessages([]);
-    setActiveStoryId(crypto.randomUUID());
+    setActiveStoryId(self.crypto.randomUUID());
     setView('creator');
   };
 

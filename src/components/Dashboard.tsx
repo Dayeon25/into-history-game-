@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { SavedStory, ERA_DATA } from '../types';
 import { storage } from '../lib/storage';
@@ -11,13 +11,18 @@ interface Props {
 }
 
 export default function Dashboard({ onNewStory, onLoadStory }: Props) {
-  const stories = storage.getStories().sort((a, b) => b.lastUpdated - a.lastUpdated);
+  const [stories, setStories] = useState<SavedStory[]>([]);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadedStories = storage.getStories().sort((a, b) => b.lastUpdated - a.lastUpdated);
+    setStories(loadedStories);
+  }, []);
 
   const handleDelete = (id: string) => {
     storage.deleteStory(id);
     setDeleteId(null);
-    window.location.reload();
+    setStories(prev => prev.filter(s => s.id !== id));
   };
 
   return (

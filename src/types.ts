@@ -2,6 +2,7 @@ export type Era = 'ancient_rome' | 'joseon' | 'victorian' | 'renaissance';
 export type Gender = 'male' | 'female' | 'non_binary';
 
 export interface Character {
+  id: string;
   name: string;
   gender: Gender;
   era: Era;

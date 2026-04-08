@@ -36,11 +36,31 @@ export default function CharacterCreator({ onComplete }: Props) {
   const handleStart = async () => {
     setIsGeneratingImage(true);
     try {
-      const imageUrl = await generateCharacterImage(char as Character);
-      onComplete({ ...char, imageUrl: imageUrl || undefined } as Character);
+      // Create character object first
+      const characterData: Character = {
+        id: self.crypto.randomUUID(),
+        name: char.name || '무명',
+        gender: char.gender || 'male',
+        era: char.era || 'joseon',
+        role: char.role || '평민',
+        description: char.description || '',
+        traits: char.traits || [],
+      };
+
+      const imageUrl = await generateCharacterImage(characterData);
+      onComplete({ ...characterData, imageUrl: imageUrl || undefined });
     } catch (error) {
-      console.error("Image generation failed", error);
-      onComplete(char as Character);
+      console.error("Character creation error:", error);
+      // Fallback to complete without image if something fails
+      onComplete({
+        id: self.crypto.randomUUID(),
+        name: char.name || '무명',
+        gender: char.gender || 'male',
+        era: char.era || 'joseon',
+        role: char.role || '평민',
+        description: char.description || '',
+        traits: char.traits || [],
+      } as Character);
     } finally {
       setIsGeneratingImage(false);
     }

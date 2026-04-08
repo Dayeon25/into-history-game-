@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import ReactMarkdown from 'react-markdown';
 import { Character, Message, SavedStory } from '../types';
 import { generateHistoricalResponse } from '../services/geminiService';
-import { Send, User, Bot, Loader2, RefreshCcw, Save, Edit2, Trash2, Check, X } from 'lucide-react';
+import { Send, User, Bot, Loader2, RefreshCcw, Save, Edit2, Trash2, Check, X, History } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { storage } from '../lib/storage';
 
@@ -119,6 +119,24 @@ export default function ChatInterface({ character, initialMessages = [], storyId
     await handleSend(editValue, baseMessages);
   };
 
+  const getMessageAvatar = (msg: Message) => {
+    if (msg.role === 'user') {
+      return character.imageUrl || `https://picsum.photos/seed/player-${storyId}/200/200`;
+    }
+    
+    // Try to detect a speaker in the message content (e.g., "**Name**: ...")
+    const speakerMatch = msg.content.match(/^(\*\*|__)?([^:*]+)(\*\*|__)?\s*[:：]/);
+    if (speakerMatch) {
+      const speakerName = speakerMatch[2].trim();
+      // If the speaker name is the same as the user's character name, it's probably a mistake in the model's output or a self-reference, 
+      // but usually the model plays other characters.
+      return `https://picsum.photos/seed/npc-${speakerName}/200/200`;
+    }
+
+    // Default image for the "History Master" or unnamed NPC - using a seed that's more likely to be a person
+    return `https://picsum.photos/seed/person-${character.era}-narrator/200/200`;
+  };
+
   return (
     <div className="flex flex-col h-[80vh] max-w-4xl mx-auto bg-white/40 backdrop-blur-md rounded-3xl shadow-2xl border border-accent/10 overflow-hidden">
       {/* Header */}
@@ -185,10 +203,15 @@ export default function ChatInterface({ character, initialMessages = [], storyId
                 )}
               >
                 <div className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                  msg.role === 'user' ? "bg-accent text-white" : "bg-white border border-accent/20 text-accent"
+                  "w-10 h-10 rounded-full overflow-hidden shrink-0 shadow-sm border-2",
+                  msg.role === 'user' ? "border-accent/20" : "border-white"
                 )}>
-                  {msg.role === 'user' ? <User size={16} /> : <Bot size={16} />}
+                  <img 
+                    src={getMessageAvatar(msg)} 
+                    alt={msg.role}
+                    className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
                 </div>
                 <div className={cn(
                   "max-w-[80%] p-4 rounded-2xl shadow-sm relative group/msg",
@@ -243,8 +266,16 @@ export default function ChatInterface({ character, initialMessages = [], storyId
           </AnimatePresence>
           {isLoading && (
             <div className="flex gap-4">
-              <div className="w-8 h-8 rounded-full bg-white border border-accent/20 text-accent flex items-center justify-center">
-                <Loader2 size={16} className="animate-spin" />
+              <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 shadow-sm border-2 border-white relative bg-accent/10">
+                <img 
+                  src={`https://picsum.photos/seed/narrator-${character.era}/200/200`} 
+                  alt="Loading"
+                  className="w-full h-full object-cover opacity-40 grayscale"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Loader2 size={16} className="animate-spin text-accent" />
+                </div>
               </div>
               <div className="bg-white/50 p-4 rounded-2xl italic text-ink/40 text-sm">
                 역사의 기록을 읽어오는 중...
