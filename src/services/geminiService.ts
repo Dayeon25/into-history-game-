@@ -1,7 +1,16 @@
 import { GoogleGenAI } from "@google/genai";
 import { Character, Message } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const getApiKey = () => {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key || key === 'undefined' || key === 'MY_GEMINI_API_KEY') {
+    console.warn("GEMINI_API_KEY is not set. Please set it in your environment variables.");
+    return "";
+  }
+  return key;
+};
+
+const ai = new GoogleGenAI({ apiKey: getApiKey() });
 
 export async function generateHistoricalResponse(
   character: Character,
